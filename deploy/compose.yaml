@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zaamineats-postgres
+    environment:
+      POSTGRES_DB: zaamineats
+      POSTGRES_USER: zaamineats
+      POSTGRES_PASSWORD: change_me_local_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zaamineats -d zaamineats"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: zaamineats-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://zaamineats:change_me_local_password@postgres:5432/zaamineats
+      ENV: development
+      DEMO_MODE: "true"
+      AUTO_DEMO_ENABLED: "true"
+      AUTO_DEMO_STEP_SECONDS: "6"
+      JWT_SECRET: local-dev-only-jwt-secret-change-in-production-32bytes
+      CORS_ORIGINS: http://localhost:5173
+    ports:
+      - "8000:8000"
+    command: >
+      sh -c "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+volumes:
+  pgdata:

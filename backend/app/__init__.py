@@ -1,1 +1,1 @@
-"""ZaaminEats backend package."""
+"""ZaaminEats Backend Package."""
