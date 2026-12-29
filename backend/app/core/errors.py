@@ -45,8 +45,8 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def validation_handler(_: Request, exc: RequestValidationError):
         first = exc.errors()[0] if exc.errors() else {}
-        loc = ".".join(str(p) for p in first.get("loc", []) if p != "body")
-        message = f"Noto'g'ri ma'lumot: {loc or 'so'rov'}"
+        loc = ".".join(str(p) for p in first.get("loc", []) if p != "body") or "so'rov"
+        message = f"Noto'g'ri ma'lumot: {loc}"
         return JSONResponse(
             status_code=422,
             content=error_payload("VALIDATION_ERROR", message, {"fields": exc.errors()}),
