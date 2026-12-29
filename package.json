@@ -1,0 +1,42 @@
+{
+  "name": "zaamineats",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "ZaaminEats multi-sided food delivery demo platform",
+  "scripts": {
+    "dev:customer": "vite --config apps/customer-app/vite.config.ts",
+    "dev:restaurant": "vite --config apps/restaurant-app/vite.config.ts",
+    "dev:courier": "vite --config apps/courier-app/vite.config.ts",
+    "dev:admin": "vite --config apps/admin-panel/vite.config.ts",
+    "build": "npm run build:customer && npm run build:restaurant && npm run build:courier && npm run build:admin",
+    "build:customer": "tsc -p apps/customer-app/tsconfig.json --noEmit && vite build --config apps/customer-app/vite.config.ts",
+    "build:restaurant": "tsc -p apps/restaurant-app/tsconfig.json --noEmit && vite build --config apps/restaurant-app/vite.config.ts",
+    "build:courier": "tsc -p apps/courier-app/tsconfig.json --noEmit && vite build --config apps/courier-app/vite.config.ts",
+    "build:admin": "tsc -p apps/admin-panel/tsconfig.json --noEmit && vite build --config apps/admin-panel/vite.config.ts",
+    "typecheck": "tsc -p tsconfig.base.json --noEmit",
+    "test": "vitest run",
+    "lint": "eslint apps packages --ext .ts,.tsx"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.62.0",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.17.0",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}
