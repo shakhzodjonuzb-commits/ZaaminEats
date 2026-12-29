@@ -1,0 +1,8 @@
+[build]
+  command = "npm run build:customer"
+  publish = "apps/customer-app/dist"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://zaamineats.onrender.com/api/:splat"
+  status = 200
