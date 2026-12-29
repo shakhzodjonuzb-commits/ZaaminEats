@@ -57,8 +57,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (siteUrl) {
           const identity = await import("@netlify/identity");
           await identity.handleAuthCallback?.();
-          const nfUser = await identity.getUser?.();
-          if (nfUser && nfUser.jwt) {
+          const nfUser = (await identity.getUser?.()) as { jwt?: () => Promise<string> } | null | undefined;
+          if (nfUser && typeof nfUser.jwt === "function") {
             const token = await nfUser.jwt();
             setStoredToken(token);
           }
