@@ -18,10 +18,12 @@ def test_order_lifecycle():
 
     customer, partner, courier = login(1), login(2), login(3)
     body = dict(restaurant_id=1, address="Zomin, 1-uy", lat=39.97, lon=68.40, lines=[{"item_id": 1, "qty": 2}])
+    preview = api.post("/api/v1/quote", json=body, headers=customer).json()
     res = api.post("/api/v1/orders", json=body, headers=customer)
     assert res.status_code == 201, res.text
     o = res.json()
     p = o["pricing"]
+    assert p == preview
     assert p["food"] == 70000 and p["food_service_fee"] == 700
     assert p["total"] == p["food"] + p["food_service_fee"] + p["delivery"] + p["courier_service_fee"]
     assert api.get("/api/v1/orders", headers=courier).json() == []

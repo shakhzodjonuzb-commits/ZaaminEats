@@ -116,10 +116,7 @@ def menu(rid: int, db: Session = Depends(get_db)):
     return [dict(id=i.id, name=i.name, price_uzs=i.price_uzs) for i in rows]
 
 
-@app.post("/api/v1/orders", status_code=201)
-def create_order(body: NewOrder, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    if "CUSTOMER" not in roles_of(user):
-        raise PermissionDeniedError()
+def prepare(body: NewOrder, db: Session):
     r = db.get(Restaurant, body.restaurant_id)
     if not r or r.status != "APPROVED" or not r.is_open or r.is_paused:
         raise ValidationError("Restoran hozir buyurtma qabul qilmaydi", "RESTAURANT_CLOSED")
@@ -132,8 +129,21 @@ def create_order(body: NewOrder, user: User = Depends(current_user), db: Session
     food = sum(i["price_uzs"] * i["qty"] for i in items)
     if food < r.min_order_uzs:
         raise ValidationError("Minimal buyurtma summasi yetarli emas", "BELOW_MINIMUM")
+    return r, items, quote(food, distance_km(r.lat, r.lon, body.lat, body.lon))
+
+
+@app.post("/api/v1/quote")
+def preview(body: NewOrder, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    return prepare(body, db)[2]
+
+
+@app.post("/api/v1/orders", status_code=201)
+def create_order(body: NewOrder, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if "CUSTOMER" not in roles_of(user):
+        raise PermissionDeniedError()
+    r, items, pricing = prepare(body, db)
     order = Order(customer_id=user.id, restaurant_id=r.id, address=body.address, items=items,
-                  pricing=quote(food, distance_km(r.lat, r.lon, body.lat, body.lon)),
+                  pricing=pricing,
                   history=[event(user, "RESTAURANT_PENDING")])
     db.add(order)
     db.commit()
